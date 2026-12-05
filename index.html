@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Experiencia Exclusiva · Edición Navidad22222</title>
+  <title>Experiencia Exclusiva · Edición Navidad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2146,6 +2146,9 @@
       ctx.fillStyle = snowGrad;
       ctx.fillRect(0, logicalHeight - 20, logicalWidth, 20);
 
+      /* Restaurar fillStyle opaco antes de dibujar emojis (evita siluetas grises en iOS Safari) */
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ffffff";
       ctx.textBaseline = "alphabetic";
       ctx.font = EMOJI_FONT_SANTA;
       ctx.fillText("🎅", playerX + 7, logicalHeight - 24);
@@ -2179,6 +2182,8 @@
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.y += it.speed;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#ffffff";
         ctx.font = EMOJI_FONT_ITEM;
         ctx.fillText(it.emoji, it.x, it.y);
 
