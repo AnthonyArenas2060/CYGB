@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Experiencia Exclusiva · Edición Navidad</title>
+  <title>Experiencia Exclusiva · Edición Navidad22222</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1662,91 +1662,93 @@
     /* ================= SINTETIZADOR DE SONIDO (WEB AUDIO API) ================= */
     const AudioEngine = {
       ctx: null,
-      unlocked: false,
       init() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
+        if (!AudioCtx) return null;
         if (!this.ctx) {
           this.ctx = new AudioCtx();
         }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
+        if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+          this.ctx.resume().catch(() => {});
         }
-        if (!this.unlocked) {
-          try {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            gain.gain.value = 0.0001;
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(0);
-            osc.stop(this.ctx.currentTime + 0.01);
-            this.unlocked = true;
-          } catch (e) {}
-        }
+        return this.ctx;
       },
-      playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.18, delay = 0) {
         try {
-          this.init();
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + delay);
-          osc.stop(this.ctx.currentTime + delay + duration);
+          const ctx = this.init();
+          if (!ctx) return;
+
+          const startOsc = () => {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          };
+
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().then(startOsc).catch(() => {});
+          } else {
+            startOsc();
+          }
         } catch (e) {}
       },
       catchGood() {
-        this.playTone(587.33, 'sine', 0.12, 0.12, 0);
-        this.playTone(880, 'sine', 0.18, 0.12, 0.06);
+        this.playTone(587.33, 'sine', 0.12, 0.18, 0);
+        this.playTone(880, 'sine', 0.18, 0.18, 0.06);
       },
       catchBeachBonus() {
-        this.playTone(659.25, 'sine', 0.1, 0.12, 0);
-        this.playTone(880, 'sine', 0.12, 0.12, 0.05);
-        this.playTone(1174.66, 'sine', 0.2, 0.12, 0.1);
+        this.playTone(659.25, 'sine', 0.1, 0.18, 0);
+        this.playTone(880, 'sine', 0.12, 0.18, 0.05);
+        this.playTone(1174.66, 'sine', 0.2, 0.18, 0.1);
       },
       catchBad() {
-        this.playTone(180, 'sawtooth', 0.22, 0.1, 0);
+        this.playTone(180, 'sawtooth', 0.22, 0.16, 0);
       },
       flip() {
-        this.playTone(420, 'triangle', 0.08, 0.08, 0);
+        this.playTone(420, 'triangle', 0.08, 0.14, 0);
       },
       tick() {
-        this.playTone(750, 'triangle', 0.03, 0.04, 0);
+        this.playTone(750, 'triangle', 0.03, 0.08, 0);
       },
       simonNote(padIndex) {
         const freqs = [523.25, 659.25, 783.99, 1046.50];
-        this.playTone(freqs[padIndex], 'sine', 0.28, 0.14, 0);
+        this.playTone(freqs[padIndex], 'triangle', 0.32, 0.22, 0);
       },
       radarPing() {
-        this.playTone(880, 'sine', 0.25, 0.1, 0);
-        this.playTone(1174.66, 'sine', 0.35, 0.12, 0.15);
+        this.playTone(880, 'sine', 0.25, 0.16, 0);
+        this.playTone(1174.66, 'sine', 0.35, 0.18, 0.15);
       },
       dramaticDescent(step) {
         const bases = [261.63, 329.63, 392.00];
-        this.playTone(bases[step], 'sine', 0.9, 0.1, 0);
-        this.playTone(bases[step] * 1.5, 'triangle', 0.7, 0.08, 0.15);
+        this.playTone(bases[step], 'sine', 0.9, 0.16, 0);
+        this.playTone(bases[step] * 1.5, 'triangle', 0.7, 0.14, 0.15);
       },
       match() {
-        this.playTone(523.25, 'sine', 0.14, 0.12, 0);
-        this.playTone(659.25, 'sine', 0.14, 0.12, 0.08);
-        this.playTone(783.99, 'sine', 0.22, 0.12, 0.16);
+        this.playTone(523.25, 'sine', 0.14, 0.18, 0);
+        this.playTone(659.25, 'sine', 0.14, 0.18, 0.08);
+        this.playTone(783.99, 'sine', 0.22, 0.18, 0.16);
       },
       unlockDigit() {
-        this.playTone(659.25, 'sine', 0.15, 0.14, 0);
-        this.playTone(987.77, 'sine', 0.3, 0.14, 0.1);
+        this.playTone(659.25, 'sine', 0.15, 0.2, 0);
+        this.playTone(987.77, 'sine', 0.3, 0.2, 0.1);
       },
       grandWin() {
         const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.35, 0.14, i * 0.1));
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.35, 0.2, i * 0.1));
       }
     };
 
-    document.addEventListener('touchstart', () => AudioEngine.init(), { once: true });
+    ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+      document.addEventListener(evt, () => AudioEngine.init(), { passive: true });
+    });
 
     /* ================= CONFIGURACIÓN PRINCIPAL ================= */
     const SECRET_CODE = ["0", "5", "0", "2"];
@@ -2059,6 +2061,9 @@
     const VELOCIDAD_CAIDA = 1.65;
     const INTERVALO_APARICION = 48;
 
+    const EMOJI_FONT_SANTA = '46px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    const EMOJI_FONT_ITEM  = '34px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+
     const xmasEmojis = ["🎁", "🎄", "🔔", "⭐"];
     const beachEmojis = ["🥥", "🕶️", "🐚"];
     const badEmojis = ["🪨", "🤢"];
@@ -2141,7 +2146,8 @@
       ctx.fillStyle = snowGrad;
       ctx.fillRect(0, logicalHeight - 20, logicalWidth, 20);
 
-      ctx.font = "46px Arial";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = EMOJI_FONT_SANTA;
       ctx.fillText("🎅", playerX + 7, logicalHeight - 24);
 
       spawnTimer++;
@@ -2163,7 +2169,7 @@
 
         items.push({
           x: Math.random() * (logicalWidth - 42),
-          y: -35,
+          y: -10,
           speed: VELOCIDAD_CAIDA + Math.random() * 0.55,
           emoji: emoji,
           type: type
@@ -2173,7 +2179,7 @@
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.y += it.speed;
-        ctx.font = "34px Arial";
+        ctx.font = EMOJI_FONT_ITEM;
         ctx.fillText(it.emoji, it.x, it.y);
 
         if (
